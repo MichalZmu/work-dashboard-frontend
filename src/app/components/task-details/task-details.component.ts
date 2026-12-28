@@ -2,17 +2,19 @@ import { ChangeDetectionStrategy, Component, input, output } from '@angular/core
 import { DialogModule } from 'primeng/dialog';
 import { TagModule } from 'primeng/tag';
 import { TaskListItem } from '../task-list/task-list.component';
+import { DailyGoalEditorComponent } from '../daily-goal-editor/daily-goal-editor.component';
 import { FormFieldComponent } from '../form-field/form-field.component';
 import { TaskProgressComponent } from '../task-progress/task-progress.component';
 import { HABITICA_DIFFICULTIES } from '../../models/habitica.model';
 
 export interface TaskDetailsItem extends TaskListItem {
   notes: string;
+  goalUnsupported?: boolean;
 }
 
 @Component({
   selector: 'app-task-details',
-  imports: [DialogModule, TagModule, TaskProgressComponent, FormFieldComponent],
+  imports: [DialogModule, TagModule, TaskProgressComponent, FormFieldComponent, DailyGoalEditorComponent],
   templateUrl: './task-details.component.html',
   styleUrl: './task-details.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

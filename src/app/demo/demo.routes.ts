@@ -17,6 +17,7 @@ import { UserService } from '../services/user.service';
 import { DayPlanService } from '../services/day-plan.service';
 import { ProductivityService } from '../services/productivity.service';
 import { HabticiaTasksService } from '../services/habitica-tasks.service';
+import { DailyGoalsService } from '../services/daily-goals.service';
 import { HabiticaHistoryService } from '../services/habitica-history.service';
 import type { MyTasksComponent } from '../pages/my-tasks/my-tasks.component';
 import { StatisticsLayoutService } from '../services/statistics-layout.service';
@@ -45,6 +46,7 @@ export const demoRoutes: Routes = [
       DayPlanService,
       ProductivityService,
       HabticiaTasksService,
+      DailyGoalsService,
       HabiticaHistoryService,
       StatisticsLayoutService,
       RoutinesService,

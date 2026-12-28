@@ -1,0 +1,59 @@
+:host {
+  display: grid;
+  gap: var(--space-1);
+  color: var(--text-muted);
+  font: var(--type-meta);
+}
+.goal-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+.goal-value {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  color: var(--text-main);
+  font-variant-numeric: tabular-nums;
+  &.reached {
+    color: var(--text-success-dark);
+  }
+  svg {
+    width: 1rem;
+    height: 1rem;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.75;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+}
+.goal-track {
+  height: 0.375rem;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--bg-muted-strong);
+}
+.goal-fill {
+  height: 100%;
+  border-radius: inherit;
+  transition: width 0.2s ease;
+  &.low {
+    background: var(--color-error);
+  }
+  &.halfway {
+    background: var(--color-daily);
+  }
+  &.reached {
+    background: var(--color-success);
+  }
+}
+.goal-unknown {
+  margin: 0;
+}
+@media (prefers-reduced-motion: reduce) {
+  .goal-fill {
+    transition: none;
+  }
+}

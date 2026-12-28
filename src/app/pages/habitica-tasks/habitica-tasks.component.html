@@ -403,6 +403,14 @@
         </section>
       </details>
 
+      @if (activeType() === 'dailys' && dailyGoals.failed() && !tasksState().error) {
+        <div class="goals-error">
+          <p role="alert">Nie udało się pobrać postępu tygodnia.</p>
+          <button appButton="outlined" type="button" (click)="dailyGoals.load()">
+            Ponów odczyt postępu
+          </button>
+        </div>
+      }
       <app-task-list
         [items]="listItems()"
         [emptyMessage]="emptyMessage()"
@@ -411,6 +419,7 @@
         [pendingIds]="completingIds()"
         [completionErrors]="completionErrors()"
         [difficultyPendingIds]="difficultyPendingIds()"
+        [goalsLoading]="dailyGoals.loading()"
         [showHabiticaActions]="true"
         (pin)="pinTask($event)"
         (focusTask)="focusTask($event)"

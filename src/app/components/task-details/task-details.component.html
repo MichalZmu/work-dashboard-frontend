@@ -129,6 +129,15 @@
 
       @if (item.typeLabel === 'To Do') {
         <app-task-progress [taskId]="item.id" />
+      } @else if (item.goalUnsupported) {
+        <section class="details-section" aria-labelledby="unsupported-goal-heading">
+          <h3 id="unsupported-goal-heading">Tygodniowe minimum</h3>
+          <p class="muted">
+            Niedostępne dla zadań grupowych, bo Habitica nie podaje historii ich wykonań.
+          </p>
+        </section>
+      } @else {
+        <app-daily-goal-editor [taskId]="item.id" />
       }
 
       <section class="details-section" aria-labelledby="task-tags-heading">

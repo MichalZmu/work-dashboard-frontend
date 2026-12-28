@@ -79,3 +79,15 @@ export interface SortField {
   property: string;
   direction: 'asc' | 'desc';
 }
+
+export interface DailyGoal {
+  minimum: number;
+  /** Completed days this week; null means Habitica did not provide a reliable count. */
+  done: number | null;
+}
+
+export interface DailyGoalsResponse {
+  habiticaUserId: string;
+  week: { startsAt: string; endsAt: string } | null;
+  goals: (DailyGoal & { taskId: string })[];
+}

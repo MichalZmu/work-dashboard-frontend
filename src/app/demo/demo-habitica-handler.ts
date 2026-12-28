@@ -21,6 +21,8 @@ export class DemoHabiticaHandler {
         return { configured: true, updatedAt: null, generationEnabled: false };
       throw this.badRequest(request);
     }
+    if (path === '/api/habitica/daily-goals' || path.startsWith('/api/habitica/daily-goals/'))
+      return this.dailyGoals(request, path);
     if (path === '/api/habitica/tasks/todo-options' && request.method === 'GET')
       return {
         tags: [
@@ -89,6 +91,25 @@ export class DemoHabiticaHandler {
     throw this.notFound(request);
   }
   private layout = defaultStatisticsLayout();
+  private dailyGoals(request: HttpRequest<unknown>, path: string): unknown {
+    const method = request.method;
+    const [id, action] = path.split('/').slice(4).map(decodeURIComponent);
+    if (!id) {
+      if (method === 'GET') return this.store.dailyGoalsResponse();
+      throw this.badRequest(request);
+    }
+    if (this.store.getTask(id)?.type !== 'daily') throw this.notFound(request);
+    if (action === 'schedule' && method === 'GET') return { dueDays: 7 };
+    if (!action && method === 'DELETE') {
+      this.store.dailyGoals.delete(id);
+      return { deleted: true };
+    }
+    const minimum = (request.body as { minimum?: number } | null)?.minimum;
+    if (action || method !== 'PUT' || !Number.isInteger(minimum) || minimum! < 1 || minimum! > 7)
+      throw this.badRequest(request);
+    this.store.dailyGoals.set(id, minimum!);
+    return { taskId: id, minimum };
+  }
   private tasks(
     request: HttpRequest<unknown>,
     id: string,
