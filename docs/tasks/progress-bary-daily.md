@@ -209,7 +209,8 @@ Wycofanie frontendu nie wymaga usuwania zapisanych minimów.
 
 ## Stan realizacji
 
-Stan na 2026-12-28. Zmiany w obu repozytoriach nie są zatwierdzone w Git ani wdrożone.
+Stan na 2026-12-28. Zmiany są na gałęziach `feat/daily-weekly-goals` w obu
+repozytoriach i nie są wdrożone.
 
 | Zadanie | Stan | Dowód |
 | --- | --- | --- |
