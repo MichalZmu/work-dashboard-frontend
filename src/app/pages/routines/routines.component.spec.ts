@@ -302,6 +302,20 @@ describe('RoutinesComponent', () => {
     expect(fixture.debugElement.query(By.css('.habit-row')).injector.get(CdkDrag).disabled).toBeTrue();
     expect(root.querySelector<HTMLButtonElement>('.habit-drag-handle')!.disabled).toBeTrue();
   });
+  it('releases focus before a mouse drag and restores it after a plain click', () => {
+    const root = fixture.nativeElement as HTMLElement;
+    for (const selector of ['.habit-drag-handle', '.routine-drag-handle']) {
+      const handle = root.querySelector<HTMLButtonElement>(selector)!;
+      handle.focus();
+      expect(document.activeElement).toBe(handle);
+      const press = new MouseEvent('mousedown', { bubbles: true, cancelable: true });
+      handle.dispatchEvent(press);
+      expect(press.defaultPrevented).toBeTrue();
+      expect(document.activeElement).toBe(document.body);
+      handle.click();
+      expect(document.activeElement).toBe(handle);
+    }
+  });
   it('supports reordering with arrow keys on the drag handle and prevents scrolling', () => {
     const root = fixture.nativeElement as HTMLElement;
     const handle = root.querySelector<HTMLButtonElement>('[aria-label="Zmień kolejność: Woda"]')!;

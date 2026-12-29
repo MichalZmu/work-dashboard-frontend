@@ -171,7 +171,10 @@ try {
     '--fn',
     "document.querySelector('.routine-card h2')?.closest('.routine-card')?.textContent.includes('Przeczytać kilka stron') === true",
   );
-  await browser('scrollintoview', '.routine-card:first-child .habit-list');
+  // At the bottom of the page, a list that shrinks when the drag starts would clamp the scroll position.
+  await browser('eval', "window.scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' })");
+  const dragScroll = await read('window.scrollY');
+  assert.ok(dragScroll > 0, 'The page must scroll for the drag regression check');
   const drag = await read(`(() => {
     const handle = document.querySelector('.routine-card:first-child .habit-drag-handle').getBoundingClientRect();
     const target = document.querySelectorAll('.routine-card:first-child .habit-row')[1].getBoundingClientRect();
@@ -180,6 +183,7 @@ try {
   await browser('mouse', 'move', String(drag.x), String(drag.y));
   await browser('mouse', 'down');
   await browser('mouse', 'move', String(drag.x), String(drag.targetY), '--steps', '12', '--duration', '350');
+  assert.equal(await read('window.scrollY'), dragScroll, 'Starting a drag must not scroll the page');
   await browser('mouse', 'up');
   await browser(
     'wait',

@@ -232,6 +232,14 @@ export class RoutinesComponent implements OnDestroy {
     this.save(routine, routine.name, routine.habitIds.filter((id) => id !== habitId));
   }
 
+  // Odpięcie elementu z fokusem na początku przeciągania wymusza w Chrome przeliczenie układu
+  // bez tego elementu. Przy końcu strony przycina to przewinięcie i lista ucieka spod kursora.
+  // Kliknięcie bez przeciągania przywraca fokus, aby dalej działały strzałki.
+  protected releaseFocus(event: Event): void {
+    event.preventDefault();
+    (document.activeElement as HTMLElement).blur();
+  }
+
   protected reorder(routine: RoutineItem, from: number, to: number): void {
     if (from < 0 || from >= routine.habitIds.length || to < 0 || to >= routine.habitIds.length || from === to) return;
     const ids = [...routine.habitIds];
