@@ -146,6 +146,11 @@ try {
 
   await navigate('habitica-tasks');
   await browser('wait', '[role=tab]');
+  const chooseTab = name =>
+    browser('eval', `[...document.querySelectorAll('[role=tab]')].find(tab => tab.textContent.trim().startsWith('${name}')).click()`);
+  await chooseTab('Daily');
+  await browser('wait', '--fn', "document.querySelectorAll('app-daily-goal-bar [role=progressbar]').length === 2");
+  await chooseTab('To Do');
   await click('Dodaj To Do');
   await browser('wait', '[role=dialog] input[formcontrolname=text]');
   await browser('fill', '[role=dialog] input[formcontrolname=text]', 'To Do demo E2E');

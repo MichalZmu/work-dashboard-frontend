@@ -269,3 +269,14 @@ h1 {
     font: var(--type-small);
   }
 }
+
+.goals-error {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  margin-block-end: var(--space-3);
+  p {
+    margin: 0;
+  }
+}

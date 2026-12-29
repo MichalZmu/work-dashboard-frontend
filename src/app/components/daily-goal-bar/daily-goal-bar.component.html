@@ -1,0 +1,35 @@
+<div class="goal-heading">
+  <span>Minimum tygodniowe</span>
+  @if (progress(); as current) {
+    <span class="goal-value" [class.reached]="current.level === 'reached'">
+      {{ current.label }}
+      @if (current.level === 'reached') {
+        <svg viewBox="0 0 20 20" aria-hidden="true">
+          <circle cx="10" cy="10" r="8" />
+          <path d="m6.5 10 2.5 2.5 4.5-4.5" />
+        </svg>
+      }
+    </span>
+  } @else {
+    <span>{{ goal().minimum }}</span>
+  }
+</div>
+@if (progress(); as current) {
+  <div
+    class="goal-track"
+    role="progressbar"
+    [attr.aria-label]="'Postęp tygodniowy: ' + name()"
+    aria-valuemin="0"
+    [attr.aria-valuemax]="goal().minimum"
+    [attr.aria-valuenow]="current.value"
+    [attr.aria-valuetext]="
+      current.label + (current.level === 'reached' ? ', minimum osiągnięte' : '')
+    "
+  >
+    <div class="goal-fill" [class]="current.level" [style.width.%]="current.percent"></div>
+  </div>
+} @else {
+  <p class="goal-unknown">
+    {{ loading() ? 'Wczytywanie postępu…' : 'Brak danych o postępie w tym tygodniu.' }}
+  </p>
+}

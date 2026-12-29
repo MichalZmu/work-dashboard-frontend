@@ -140,6 +140,14 @@
               </div>
             }
           </div>
+          @if (item.goal; as goal) {
+            <app-daily-goal-bar
+              class="task-goal"
+              [name]="item.name"
+              [goal]="goal"
+              [loading]="goalsLoading()"
+            />
+          }
         </li>
       }
     </ul>

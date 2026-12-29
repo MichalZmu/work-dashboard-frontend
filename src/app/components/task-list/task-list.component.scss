@@ -242,6 +242,15 @@
   }
 }
 
+.task-row:has(.task-goal) {
+  flex-wrap: wrap;
+}
+
+.task-goal {
+  flex: 0 0 calc(100% - var(--size-target) - var(--space-3));
+  margin-inline-start: calc(var(--size-target) + var(--space-3));
+}
+
 @media (prefers-reduced-motion: reduce) {
   .spinner {
     animation: none;

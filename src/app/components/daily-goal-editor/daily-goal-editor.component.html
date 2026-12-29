@@ -1,0 +1,44 @@
+<h3 id="daily-goal-heading">Tygodniowe minimum</h3>
+@if (service.accountId()) {
+  <form (submit)="save(); $event.preventDefault()" novalidate [attr.aria-busy]="pending()">
+    <app-form-field
+      #goalField
+      controlId="daily-goal-minimum"
+      label="Ile razy w tygodniu (1–7)"
+      hint="Tydzień trwa od poniedziałku do niedzieli."
+      [error]="error()"
+    >
+      <input
+        #minimum
+        id="daily-goal-minimum"
+        type="number"
+        inputmode="numeric"
+        min="1"
+        max="7"
+        step="1"
+        [value]="draft()"
+        [readOnly]="pending()"
+        [attr.aria-invalid]="error() ? true : null"
+        [attr.aria-describedby]="goalField.describedBy()"
+        (input)="edit($event)"
+      />
+    </app-form-field>
+    <div class="goal-actions">
+      <button appButton="primary" type="submit" [disabled]="pending()">
+        {{ pending() ? 'Zapisywanie…' : 'Zapisz minimum' }}
+      </button>
+      @if (saved() !== null) {
+        <button appButton="outlined" type="button" [disabled]="pending()" (click)="remove()">
+          Usuń minimum
+        </button>
+      }
+    </div>
+  </form>
+  <p class="goal-warning" role="status">{{ scheduleWarning() }}</p>
+  <p role="status">{{ notice() }}</p>
+} @else if (service.failed()) {
+  <p role="alert">Nie udało się pobrać tygodniowego minimum.</p>
+  <button appButton="outlined" type="button" (click)="service.load()">Spróbuj ponownie</button>
+} @else {
+  <p role="status">Wczytywanie minimum…</p>
+}

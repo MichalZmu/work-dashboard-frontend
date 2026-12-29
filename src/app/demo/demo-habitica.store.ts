@@ -4,7 +4,7 @@ import {
   HabiticaPreferences,
   PreferencesPatch,
 } from '../models/productivity.model';
-import { HabiticaTask, HabiticaTodoInput } from '../models/habitica.model';
+import { DailyGoalsResponse, HabiticaTask, HabiticaTodoInput } from '../models/habitica.model';
 import { ProgressEntry } from '../models/task-progress.model';
 import { warsawDate } from '../utils/habitica-date';
 import { calendarDay, focusWeekStart } from '../utils/focus-statistics';
@@ -77,6 +77,15 @@ export class DemoHabiticaStore {
   preferences: HabiticaPreferences = defaultPreferences();
   priorities: { source: 'own' | 'habitica'; id: string }[] = [];
   progress = new Map<string, ProgressEntry[]>();
+  // Sample completions from earlier days; today's state comes from the task itself.
+  private readonly completedBefore = new Map([
+    [this.tasks[2].id, 1],
+    [this.tasks[3].id, 1],
+  ]);
+  readonly dailyGoals = new Map([
+    [this.tasks[2].id, 3],
+    [this.tasks[3].id, 2],
+  ]);
   private sequence = 5;
 
   constructor() {
@@ -108,6 +117,18 @@ export class DemoHabiticaStore {
   }
   getTask(id: string) {
     return this.tasks.find((task) => task.id === id);
+  }
+  dailyGoalsResponse(): DailyGoalsResponse {
+    const startsAt = focusWeekStart();
+    return {
+      habiticaUserId: 'demo-habitica-user',
+      week: { startsAt, endsAt: calendarDay(startsAt, 7) },
+      goals: [...this.dailyGoals].map(([taskId, minimum]) => ({
+        taskId,
+        minimum,
+        done: this.completedBefore.get(taskId)! + (this.getTask(taskId)!.completed ? 1 : 0),
+      })),
+    };
   }
   recordTaskChange(task: HabiticaTask, direction: 'up' | 'down') {
     if (task.type === 'reward') return null;

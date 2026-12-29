@@ -1,5 +1,7 @@
 import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
 import { TagModule } from 'primeng/tag';
+import { DailyGoal } from '../../models/habitica.model';
+import { DailyGoalBarComponent } from '../daily-goal-bar/daily-goal-bar.component';
 
 export interface TaskListItem {
   id: string;
@@ -17,11 +19,12 @@ export interface TaskListItem {
   pinned?: boolean;
   pinDisabled?: boolean;
   focusDisabled?: boolean;
+  goal?: DailyGoal;
 }
 
 @Component({
   selector: 'app-task-list',
-  imports: [TagModule],
+  imports: [TagModule, DailyGoalBarComponent],
   templateUrl: './task-list.component.html',
   styleUrl: './task-list.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -39,6 +42,7 @@ export class TaskListComponent {
   reopen = output<string>();
   retry = output<void>();
   showHabiticaActions = input(false);
+  goalsLoading = input(false);
   pin = output<string>();
   focusTask = output<string>();
   focusTime = output<string>();

@@ -2,6 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { HabiticaPreviewComponent } from './habitica-preview';
 import { HabticiaTasksService } from '../../services/habitica-tasks.service';
 import { ProductivityService } from '../../services/productivity.service';
+import { DailyGoalsService } from '../../services/daily-goals.service';
 import { DayPlanService } from '../../services/day-plan.service';
 
 describe('Isolated UI preview data', () => {
@@ -70,6 +71,16 @@ describe('Isolated UI preview data', () => {
     expect(day.priorities().length).toBe(3);
     day.toggle('own', 'one');
     expect(day.priorities().length).toBe(2);
+    const goals = injector.get(DailyGoalsService) as any;
+    goals.reset();
+    goals.load();
+    goals.dueDays().subscribe((days: number) => expect(days).toBe(3));
+    goals.save('read', 2).subscribe();
+    expect(goals.goals().get('read')).toEqual({ minimum: 2, done: 2 });
+    goals.save('new', 4).subscribe();
+    expect(goals.goals().get('new')).toEqual({ minimum: 4, done: 0 });
+    goals.remove('read').subscribe();
+    expect(goals.goals().has('read')).toBeFalse();
     // Restore the module-scoped sample data for other preview users in this run.
     todos.splice(
       todos.findIndex((row) => row.id === created),

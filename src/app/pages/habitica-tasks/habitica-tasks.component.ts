@@ -37,6 +37,7 @@ import {
 import { ProductivityService } from '../../services/productivity.service';
 import { warsawDate } from '../../utils/habitica-date';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { DailyGoalsService } from '../../services/daily-goals.service';
 import { DayPlanService } from '../../services/day-plan.service';
 import { AuthService } from '../../services/auth.service';
 import { MyTasksBoard, MyTasksService } from '../../services/my-tasks.service';
@@ -70,6 +71,7 @@ export class HabiticaTasksComponent {
   private readonly injector = inject(Injector);
   readonly productivity = inject(ProductivityService);
   readonly dayPlan = inject(DayPlanService);
+  readonly dailyGoals = inject(DailyGoalsService);
   readonly dayPlanPage = inject(ActivatedRoute).snapshot.data['dayPlan'] === true;
   readonly preview = input(false);
   private readonly ownTasks = inject(MyTasksService);
@@ -121,7 +123,7 @@ export class HabiticaTasksComponent {
   selectedTask = computed<TaskDetailsItem | null>(() => {
     const id = this.selectedTaskId();
     const task = id ? this.findTask(id) : undefined;
-    return task ? { ...this.toListItem(task), notes: task.notes ?? '' } : null;
+    return task ? { ...this.toListItem(task), notes: task.notes ?? '', goalUnsupported: task.unsupportedGroupTask } : null;
   });
 
   openTaskDetails(id: string) {
@@ -264,6 +266,7 @@ export class HabiticaTasksComponent {
       this.closeTodo(false);
       this.todoNotice.set('');
       this.habiticaTasksService.refreshTasks();
+      this.dailyGoals.reset();
       this.completionOverrides.set(new Map());
       this.difficultyOverrides.set(new Map());
       this.completingIds.set(new Set());
@@ -283,16 +286,20 @@ export class HabiticaTasksComponent {
       this.closeTodo(false);
       this.todoNotice.set('');
       this.habiticaTasksService.refreshTasks();
+      this.dailyGoals.reset();
       if (this.todayMode()) this.refreshToday.next();
       else this.refresh.next();
     });
     this.habiticaTasksService.changes$
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe((change) => {
-        if ('completed' in change)
+        if ('completed' in change) {
           this.completionOverrides.update((states) =>
             new Map(states).set(change.id, change.completed),
           );
+          // Habitica decides which day a completion belongs to, so the count is read again.
+          if (this.dailyGoals.goals().has(change.id)) this.dailyGoals.load();
+        }
         if ('priority' in change)
           this.difficultyOverrides.update((states) =>
             new Map(states).set(change.id, change.priority),
@@ -493,6 +500,7 @@ export class HabiticaTasksComponent {
         const type = this.activeType();
         this.completionOverrides.set(new Map());
         this.difficultyOverrides.set(new Map());
+        if (type === 'dailys') this.dailyGoals.load();
         return this.habiticaTasksService.getTasks([], [], type).pipe(
           map((data): ViewState => {
             return { data: data ?? [], loading: false, error: null };
@@ -549,7 +557,10 @@ export class HabiticaTasksComponent {
   });
 
   listItems = computed<TaskListItem[]>(() =>
-    this.filteredTasks().map((task) => this.toListItem(task)),
+    this.filteredTasks().map((task) => ({
+      ...this.toListItem(task),
+      goal: this.dailyGoals.goals().get(task.id),
+    })),
   );
 
   private toListItem(task: HabiticaTask): TaskListItem {

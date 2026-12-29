@@ -3,11 +3,13 @@ import { of, Subject } from 'rxjs';
 import { HabiticaTasksComponent } from './habitica-tasks.component';
 import { HabticiaTasksService } from '../../services/habitica-tasks.service';
 import {
+  DailyGoal,
   HabiticaTask,
   HabiticaTaskQueryType,
   HabiticaTodoInput,
 } from '../../models/habitica.model';
 import { FocusPanelComponent } from '../../components/focus-panel/focus-panel.component';
+import { DailyGoalsService } from '../../services/daily-goals.service';
 import { DayPlanService, type DayPriority } from '../../services/day-plan.service';
 import { ProductivityService } from '../../services/productivity.service';
 import {
@@ -161,6 +163,35 @@ class PreviewProductivity {
   }
 }
 @Injectable()
+class PreviewDailyGoals {
+  readonly goals = signal<ReadonlyMap<string, DailyGoal>>(
+    new Map([
+      ['read', { minimum: 5, done: 2 }],
+      ['walk', { minimum: 5, done: 3 }],
+      ['weekend', { minimum: 2, done: 2 }],
+      ['unknown', { minimum: 3, done: null }],
+    ]),
+  );
+  readonly accountId = signal('preview');
+  readonly loading = signal(false);
+  readonly failed = signal(false);
+  reset() {}
+  load() {}
+  dueDays() {
+    return of(3);
+  }
+  save(id: string, minimum: number) {
+    this.goals.update((goals) =>
+      new Map(goals).set(id, { minimum, done: goals.get(id)?.done ?? 0 }),
+    );
+    return of(undefined);
+  }
+  remove(id: string) {
+    this.goals.update((goals) => new Map([...goals].filter(([key]) => key !== id)));
+    return of(undefined);
+  }
+}
+@Injectable()
 class PreviewDayPlan {
   readonly priorities = signal<DayPriority[]>([{ source: 'habitica', id: 'todo' }]);
   readonly loading = signal(false);
@@ -191,6 +222,7 @@ class PreviewDayPlan {
     PreviewProductivity,
     { provide: ProductivityService, useExisting: PreviewProductivity },
     { provide: DayPlanService, useClass: PreviewDayPlan },
+    { provide: DailyGoalsService, useClass: PreviewDailyGoals },
   ],
   template:
     '<p style="margin: 1rem">Podgląd interfejsu — przykładowe dane, bez zapisu na konto.</p><app-focus-panel /><app-habitica-tasks [preview]="true" />',
